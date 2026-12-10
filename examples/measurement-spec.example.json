@@ -1,0 +1,12 @@
+{
+  "reference": {
+    "kind": "coin",
+    "label": "US quarter",
+    "known_mm": 24.26,
+    "points": [[100, 200], [300, 200]]
+  },
+  "dimensions": [
+    {"name": "outer_diameter", "points": [[400, 500], [800, 500]]}
+  ],
+  "operator_confirmed": false
+}

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mars 5 Ultra — Intake</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="eyebrow">ELEGOO MARS 5 ULTRA · OFFLINE PIPELINE</p>
+    <h1>Print intake</h1>
+    <p class="lede">Drop an image, a mesh, or an existing slice. The intake is saved with hashes and a candidate resin profile; nothing contacts the printer.</p>
+    <p class="lede quality">Quality policy: first-pass success with the least avoidable support contact — never trading support adequacy for fewer supports.</p>
+  </div>
+  <div class="badges">
+    <span class="badge">Mars 5 Ultra only</span>
+    <span class="badge muted">Manual USB</span>
+    <span class="badge muted">Not physically validated</span>
+  </div>
+</header>
+
+<main>
+  <section class="card drop-card">
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Drop a file or choose one">
+      <input id="file" type="file" hidden>
+      <div class="drop-icon">＋</div>
+      <h2 id="dropTitle">Drop a file here</h2>
+      <p id="dropHint">Image (JPG/PNG/WebP), mesh (STL/OBJ/PLY/GLB/GLTF/3MF), or slice (.goo/.ctb)</p>
+      <button id="choose" class="button secondary" type="button">Choose file</button>
+    </div>
+    <div id="fileInfo" class="file-info hidden"></div>
+    <div id="stageNote" class="note hidden"></div>
+  </section>
+
+  <form id="intake" class="layout" novalidate>
+    <div class="column">
+      <section class="card">
+        <h2>Job</h2>
+        <div class="grid2">
+          <label>Operator
+            <input name="operator" required placeholder="Your name" autocomplete="name">
+          </label>
+          <label>Object name
+            <input name="object" required placeholder="e.g. Rodin star jig">
+          </label>
+        </div>
+        <label>Intended use
+          <input name="use" placeholder="What is it for? Any load/chemical exposure?">
+        </label>
+        <div class="grid2">
+          <label>Copies
+            <input name="copies" type="number" min="1" max="50" value="1">
+          </label>
+          <label>Orientation preference
+            <select name="orientation">
+              <option value="auto">Auto — let the slicer choose</option>
+              <option value="flat">Flat on the back face</option>
+              <option value="upright">Upright / on edge</option>
+              <option value="operator_review">I will review the proposed pose</option>
+            </select>
+          </label>
+        </div>
+        <label>Notes for the operator
+          <textarea name="notes" rows="2" placeholder="Fragile areas, cosmetic faces, fit-critical surfaces…"></textarea>
+        </label>
+      </section>
+
+      <section class="card hidden" id="meshFields">
+        <h2>Scale &amp; geometry</h2>
+        <div class="grid2">
+          <label>Scale mode
+            <select name="scale_mode" id="scaleMode">
+              <option value="authored_mm">Authored in millimetres — no scaling</option>
+              <option value="target_mm">Scale to a target longest side</option>
+            </select>
+          </label>
+          <label id="targetWrap" class="hidden">Target longest side (mm)
+            <input name="scale_longest_mm" id="targetMm" type="number" min="1" max="1000" step="0.1" placeholder="e.g. 150">
+          </label>
+        </div>
+        <label class="check"><input name="assume_mm" type="checkbox" checked> Treat STL/OBJ units as millimetres</label>
+        <div class="grid2">
+          <label>Solid / hollow
+            <select name="solidity">
+              <option value="solid">Solid — strongest, most resin</option>
+              <option value="hollow">Hollow — requires drains and review</option>
+            </select>
+          </label>
+          <label>Support strategy
+            <select name="supports">
+              <option value="auto">Auto — size each support</option>
+              <option value="light">Light</option>
+              <option value="medium">Medium</option>
+              <option value="heavy">Heavy</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2">
+          <label>Hollow wall (mm)
+            <input name="wall_mm" type="number" min="1" max="10" step="0.1" value="2" placeholder="2.0">
+          </label>
+          <label>Drain strategy
+            <select name="drains">
+              <option value="none">Not hollow — no drains</option>
+              <option value="auto">Auto drains if hollow</option>
+              <option value="operator">I will place drains</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card hidden" id="imageFields">
+        <h2>Image → 3D</h2>
+        <p class="hint">A single image is scale-ambiguous. Record the reference object now; the measurement overlay is a separate explicit step.</p>
+        <div class="grid2">
+          <label>Reference object
+            <select name="reference_kind">
+              <option value="coin">Coin</option>
+              <option value="a4">A4 edge</option>
+              <option value="ruler">Ruler</option>
+              <option value="custom">Other known length</option>
+            </select>
+          </label>
+          <label>Known length (mm)
+            <input name="reference_known_mm" type="number" min="0.1" step="0.01" placeholder="e.g. 24.26">
+          </label>
+        </div>
+        <div class="grid2">
+          <label>Image-to-3D backend
+            <select name="image_backend">
+              <option value="none">Not selected — save intake only</option>
+              <option value="hunyuan">Hunyuan3D 2.1 (free HF Space / Colab)</option>
+              <option value="trellis">TRELLIS (MIT; free GPU)</option>
+              <option value="triposr">TripoSR (MIT; lower detail)</option>
+              <option value="meshy_free">Meshy Free (limited credits)</option>
+            </select>
+          </label>
+          <label>Cloud image consent
+            <select name="cloud_consent">
+              <option value="no">No — do not upload</option>
+              <option value="yes">Yes — I consent for this job</option>
+            </select>
+          </label>
+        </div>
+        <label>Reference photo / measurement path (optional)
+          <input name="measurement_path" placeholder="Run mars5-measure later; record the JSON path">
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Print &amp; finish</h2>
+        <div class="grid2">
+          <label>Output path
+            <select name="output">
+              <option value="usb">Manual USB — operator starts on touchscreen</option>
+            </select>
+          </label>
+          <label>Priority
+            <select name="priority">
+              <option value="quality">Surface quality first</option>
+              <option value="speed">Time first — still validate</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid2">
+          <label>Printer firmware
+            <input name="firmware" placeholder="e.g. V1.5.1B — check the touchscreen">
+          </label>
+          <label>Vat / resin temp (°C)
+            <input name="vat_temp_c" type="number" min="0" max="60" step="0.1" placeholder="e.g. 24">
+          </label>
+        </div>
+        <label>Printer note
+          <input value="Elegoo Mars 5 Ultra — fixed for this release" disabled>
+        </label>
+      </section>
+    </div>
+
+    <aside class="column">
+      <section class="card resin-card">
+        <h2>Resin</h2>
+        <p class="hint">Search 139 official Mars 5 Ultra rows by type, colour, or keyword. Selecting a row generates a <strong>candidate</strong> profile with midpoint exposures; calibrate before production.</p>
+        <label>Search resin
+          <input id="resinSearch" type="search" placeholder="e.g. clear green, water washable, grey" autocomplete="off">
+        </label>
+        <div id="resinResults" class="resin-results" role="listbox" aria-label="Resin search results"></div>
+        <div id="resinSelected" class="selected hidden">
+          <div>
+            <strong id="resinLabel"></strong>
+            <p id="resinMeta"></p>
+          </div>
+          <button id="clearResin" class="button ghost" type="button">Change</button>
+        </div>
+        <input id="resinId" type="hidden" required>
+        <div class="grid2 bottle">
+          <label>Bottle lot
+            <input name="bottle_lot" placeholder="From the bottle label">
+          </label>
+          <label>Opened
+            <input name="opened" type="date">
+          </label>
+        </div>
+        <div class="grid2 bottle">
+          <label>Expiry
+            <input name="expiry" type="date">
+          </label>
+          <label>Calibration state
+            <select name="calibration_status">
+              <option value="uncalibrated">Uncalibrated</option>
+              <option value="coupon_pending">Coupon printed — result pending</option>
+              <option value="calibrated">Calibrated on this printer/resin</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Before you queue</h2>
+        <label class="check"><input name="physical_ack" type="checkbox"> I understand this intake does not contact the printer and is <strong>not physically validated</strong>.</label>
+        <label class="check"><input name="measurement_ack" type="checkbox"> I understand image scale requires a reference measurement before slicing.</label>
+        <button id="submit" class="button primary" type="submit">Save intake package</button>
+        <button id="reset" class="button ghost reset" type="button">Clear form</button>
+        <p id="formError" class="error hidden"></p>
+      </section>
+
+      <section class="card result hidden" id="result">
+        <h2>Intake saved</h2>
+        <p id="resultSummary"></p>
+        <label>Command
+          <textarea id="command" rows="4" readonly></textarea>
+        </label>
+        <button id="copy" class="button secondary" type="button">Copy command</button>
+        <ul id="warnings" class="warnings"></ul>
+      </section>
+    </aside>
+  </form>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

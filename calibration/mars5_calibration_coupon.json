@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "name": "Mars 5 Ultra flat calibration coupon",
+  "purpose": "Exposure, resolution, hole clearance, thin-fin and dimensional check",
+  "source": "openscad",
+  "source_file": "mars5_calibration_coupon.scad",
+  "dimensions_mm": [
+    20.0,
+    20.0,
+    13.0
+  ],
+  "volume_mm3": 2304.722,
+  "faces": 1132,
+  "vertices": 560,
+  "watertight": true,
+  "shells": 1,
+  "file": "mars5_calibration_coupon.stl",
+  "sha256": "2a22522179dfb5889104ec6748b3cfebd6a559005d7f5f34bb7baae43be0a069",
+  "print": "flat on the plate, no supports, 0.05 mm layers, 0.5 s rest",
+  "note": "The 7% thin-wall reading is intentional: the 0.5 mm fins and slot are the test."
+}

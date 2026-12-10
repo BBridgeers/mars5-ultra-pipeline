@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mars5-ultra-pipeline"
+version = "0.1.0"
+description = "Offline intake, mesh repair, resin slicing, validation, review and manual-USB handoff for the Elegoo Mars 5 Ultra."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Blake E. Bridgers" }]
+keywords = ["elegoo", "mars-5-ultra", "resin", "sla", "3d-printing", "encrust", "uvtools"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Printing",
+]
+dependencies = [
+  "numpy>=2.0",
+  "trimesh>=5.2,<6",
+  "pymeshlab>=2025.7",
+  "scipy>=1.11",
+  "networkx>=3.2",
+  "lxml>=5.0",
+  "rtree>=1.2",
+  "manifold3d>=3.0",
+  "Pillow>=10.0",
+  "websockets>=15.0",
+]
+
+[project.scripts]
+mars5 = "mars5.cli:main"
+mars5-intake = "mars5.gui:main"
+mars5-run = "bench.run_job:main"
+mars5-review = "bench.review:main"
+mars5-signoff = "bench.signoff:main"
+mars5-measure = "intake.measure:main"
+mars5-mesh = "bench.mesh_check:main"
+mars5-usb = "bench.export_usb:main"
+mars5-resin = "mars5.resins:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["mars5", "intake", "bench", "adapters"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/README.md",
+  "/INSTALL.md",
+  "/SECURITY.md",
+  "/CONTRIBUTING.md",
+  "/CHANGELOG.md",
+  "/QUALITY_POLICY.md",
+  "/pyproject.toml",
+  "/install.sh",
+  "/install.ps1",
+  "/mars5",
+  "/intake",
+  "/bench",
+  "/adapters",
+  "/tests",
+  "/skills",
+  "/profiles",
+  "/calibration",
+  "/docs",
+  "/examples",
+]
