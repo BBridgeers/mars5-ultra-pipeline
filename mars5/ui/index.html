@@ -147,6 +147,14 @@
         <label>Reference photo / measurement path (optional)
           <input name="measurement_path" placeholder="Run mars5-measure later; record the JSON path">
         </label>
+        <div class="measure">
+          <p class="hint">Measure the image here: click the two ends of the reference object, then the two ends of the part. The server writes the measurement JSON.</p>
+          <canvas id="measureCanvas" aria-label="Two-point reference measurement"></canvas>
+          <div class="measure-bar">
+            <span id="measureReadout">No points selected.</span>
+            <button id="measureReset" class="button ghost" type="button">Reset points</button>
+          </div>
+        </div>
       </section>
 
       <section class="card">
@@ -233,6 +241,26 @@
         </label>
         <button id="copy" class="button secondary" type="button">Copy command</button>
         <ul id="warnings" class="warnings"></ul>
+        <div id="runPanel" class="run-panel hidden">
+          <button id="runBtn" class="button primary" type="button">Run pipeline</button>
+          <p id="runStatus" class="run-status"></p>
+          <div id="postRun" class="hidden">
+            <label>Sign-off operator
+              <input id="signoffOperator" placeholder="Your name">
+            </label>
+            <label class="check"><input id="signoffAck" type="checkbox"> I reviewed the exact settings and accept the offline-only boundary.</label>
+            <label class="check"><input id="acceptUnknown" type="checkbox"> I checked and accept any UNKNOWN settings.</label>
+            <label>Tweaks made before print
+              <input id="signoffTweaks" placeholder="Optional manual changes">
+            </label>
+            <button id="signoffBtn" class="button secondary" type="button">Sign off</button>
+            <label>USB destination
+              <input id="usbDest" placeholder="e.g. D:\ or /Volumes/USB">
+            </label>
+            <button id="usbBtn" class="button secondary" type="button">Export USB</button>
+            <pre id="postRunLog"></pre>
+          </div>
+        </div>
       </section>
     </aside>
   </form>

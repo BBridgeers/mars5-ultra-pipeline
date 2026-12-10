@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.0 — seamless front half
+
+- Local drag-and-drop intake GUI with a browser two-point measurement picker and background
+  pipeline run queue.
+- Sign-off, accept-unknown and USB export controls in the GUI and the review page, all bound to
+  the exact job and slice hash.
+- `mars5-image` free image-to-3D adapter. Hunyuan3D 2.1 shape-only was exercised end to end:
+  320,416 faces, watertight, one shell, GLB inspected by the mesh gate. TripoSR and TRELLIS remain
+  experimental fallbacks while their public Spaces are unstable.
+- `mars5-doctor` preflight for Python, tools, ledger/profile storage and optional image backend.
+- Documentation updated for the wired front half and the remaining hardware/calibration limits.
+
 ## 0.1.0 — initial public distribution
 
 - Mars 5 Ultra-only offline pipeline: mesh repair/scale, plate fit, Encrust slice, UVtools

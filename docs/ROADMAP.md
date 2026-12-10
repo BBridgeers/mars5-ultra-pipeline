@@ -15,7 +15,7 @@
 1. Other printer models (different build volumes, file formats and printer profiles).
 2. Resin families or printer/resin combinations that require a profile format beyond the
    Encrust TOML used here.
-3. Automated image-to-3D adapters for free/consented backends (Hunyuan3D, TRELLIS, TripoSR).
+3. More image-to-3D backends and a stable TRELLIS/TripoSR Space; Hunyuan3D 2.1 is implemented.
 4. A geometry-driven recipe planner for layer height, support strategy and hollow/drain
    recommendations with recorded rationale.
 5. Physical outcome feedback and per-batch calibration records.

@@ -1,7 +1,8 @@
 # Intake fields and final human sign-off
 
-The GUI is a local intake form, not a print button. It saves the source, a complete job request,
-a candidate resin profile and the exact runner command.
+The GUI is a local intake and run console. It saves the source, a complete job request,
+a candidate resin profile, the browser-measured scale, and can launch the pipeline in a background
+worker. The printer is never contacted.
 
 ## Present in the intake GUI
 
@@ -16,7 +17,7 @@ a candidate resin profile and the exact runner command.
 | Units acknowledgement | STL/OBJ are unitless |
 | Solid / hollow / wall mm / drains | Hollowing is a design decision with drainage risk |
 | Support strategy | Auto (recommended), light, medium or heavy; a preference, not a guarantee |
-| Reference object / known length | Image scale gate |
+| Reference object / known length + two-point canvas | Image scale gate |
 | Image-to-3D backend / cloud consent | No image upload without per-job consent |
 | Output | Manual USB only in this release |
 | Priority | Surface quality vs time, still subject to validation |
@@ -26,18 +27,18 @@ a candidate resin profile and the exact runner command.
 | Physical-validation acknowledgement | A validated file is not a physical print |
 | Notes | Cosmetic faces, no-support zones, fragile features, acceptance criteria |
 
-## Missing from the first GUI pass — add before producing a real sign-off
+## What is still missing from the first GUI pass
 
-- **Printer firmware version** (Mars 5 Ultra V1.5.1B has a capacitor-board caveat; never flash
-  automatically).
-- **Vat/film condition and resin temperature**; these affect exposure and peel behaviour.
+- **Firmware version / vat-firmware conditions** are recorded only when the user enters them; no
+  automatic lookup.
+- **Vat/film condition and resin temperature** are not prompted yet; temperature is recorded only
+  via the CLI.
 - **Model provenance/licence** for AI-generated or downloaded meshes.
 - **Cosmetic surfaces / no-support zones** as explicit geometry selections, not just prose notes.
 - **Post-processing**: support removal, washing, curing, sanding, assembly.
 - **Dimensional acceptance criteria** and who accepts the physical result.
-- **Chitubox/Elegoo Slicer equivalent fields**, clearly separated from the Encrust runtime fields.
-- **Image reference-point picker** inside the GUI; today the two-point measurement is a separate
-  `mars5-measure` step.
+- **Chitubox/Elegoo/Lychee equivalent fields**, clearly separated from the Encrust runtime fields.
+- **Real physical calibration and first print** — not software.
 
 ## Exact settings sheet
 

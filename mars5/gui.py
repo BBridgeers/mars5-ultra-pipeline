@@ -25,8 +25,11 @@ import mimetypes
 import os
 import re
 import shlex
+import shutil
+import subprocess
 import sys
 import threading
+import time
 import tomllib
 import uuid
 import webbrowser
@@ -37,7 +40,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
 
-from .paths import data_root, package_root
+from .image_to_3d import ImageBackendError, generate as generate_image_mesh
+from .paths import data_root, default_db, package_root, workspace_root
+from . import runner as run_queue
 
 MAX_UPLOAD = 100 * 1024 * 1024
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
@@ -173,6 +178,8 @@ def _command_for(stage: str, source: Path, fields: dict[str, Any],
         args += ["--opened", str(fields["opened"])]
     if fields.get("expiry"):
         args += ["--expiry", str(fields["expiry"])]
+    if fields.get("measurement_path"):
+        args += ["--measurement", shlex.quote(str(fields["measurement_path"]))]
     if fields.get("resin_brand"):
         args += ["--resin-brand", shlex.quote(str(fields["resin_brand"]))]
     if fields.get("resin_type"):
@@ -221,14 +228,41 @@ def _intake(payload: dict[str, Any]) -> dict[str, Any]:
     source.write_bytes(raw)
     profile_path = request_dir / "resin.toml"
     _candidate_profile(row, profile_path)
+    measurement_result = None
+    if stage == "image":
+        points = fields.get("measurement_points")
+        known_mm = fields.get("reference_known_mm")
+        if isinstance(points, list) and len(points) == 4 and known_mm:
+            try:
+                from intake.measure import measure as measure_photo
+                spec = {
+                    "reference": {
+                        "kind": str(fields.get("reference_kind") or "custom"),
+                        "label": str(fields.get("reference_kind") or "reference"),
+                        "known_mm": float(known_mm),
+                        "points": [points[0], points[1]],
+                    },
+                    "dimensions": [{
+                        "name": "object_measure",
+                        "points": [points[2], points[3]],
+                    }],
+                    "operator_confirmed": True,
+                }
+                measurement_result = measure_photo(
+                    source, spec, out_dir=request_dir / "measurement",
+                    operator_confirmed=True,
+                )
+                fields["measurement_path"] = measurement_result["measurement_json"]
+            except (ValueError, OSError, json.JSONDecodeError) as exc:
+                raise ValueError(f"measurement could not be generated: {exc}") from exc
     command = _command_for(stage, source, fields, profile_path)
     warnings: list[str] = []
     if stage == "image":
         warnings.append(
-            "Image is at the image-to-3D stage. No image generator is bundled in this release; "
-            "generate a GLB/STL with a consented backend, then re-enter it as a mesh."
+            "Image is at the image-to-3D stage. Choose a free backend and use Run pipeline; "
+            "the adapter generates a GLB/STL, then the mesh gate starts. The free Space may queue."
         )
-        if not fields.get("cloud_consent"):
+        if fields.get("cloud_consent") != "yes":
             warnings.append("Cloud image generation consent is not recorded.")
     if stage == "sliced":
         warnings.append(
@@ -296,6 +330,7 @@ def _intake(payload: dict[str, Any]) -> dict[str, Any]:
         "warnings": warnings,
         "stage": stage,
         "resin": intake["resin"],
+        "measurement": measurement_result,
     }
 
 
@@ -311,8 +346,18 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
         self.wfile.write(data)
+
+    def do_OPTIONS(self) -> None:  # noqa: N802
+        self.send_response(HTTPStatus.NO_CONTENT)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _json(self, status: int, value: Any) -> None:
         self._send(status, _json_bytes(value), "application/json; charset=utf-8")
@@ -341,10 +386,19 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             self._json(HTTPStatus.OK, {"ok": True, "time": _now()})
             return
+        if path.startswith("/api/run/"):
+            request_id = path.rsplit("/", 1)[-1]
+            try:
+                self._json(HTTPStatus.OK, run_queue.status(request_id))
+            except (OSError, ValueError, json.JSONDecodeError) as exc:
+                self._json(HTTPStatus.NOT_FOUND, {"error": str(exc)})
+            return
         self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
 
     def do_POST(self) -> None:  # noqa: N802
-        if urlparse(self.path).path != "/api/intake":
+        path = urlparse(self.path).path
+        if path not in ("/api/intake", "/api/run", "/api/signoff", "/api/usb",
+                        "/api/job/signoff", "/api/job/usb"):
             self._json(HTTPStatus.NOT_FOUND, {"error": "not found"})
             return
         try:
@@ -354,7 +408,37 @@ class Handler(BaseHTTPRequestHandler):
             payload = json.loads(self.rfile.read(length).decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("request must be a JSON object")
-            result = _intake(payload)
+            if path == "/api/intake":
+                result = _intake(payload)
+            elif path == "/api/run":
+                request_id = str(payload.get("request_id") or "")
+                result = run_queue.start(request_id)
+            elif path == "/api/signoff":
+                result = run_queue.signoff(
+                    str(payload.get("request_id") or ""),
+                    operator=str(payload.get("operator") or ""),
+                    ack=bool(payload.get("ack")),
+                    accept_unknown=bool(payload.get("accept_unknown")),
+                    tweaks=str(payload.get("tweaks") or ""),
+                )
+            elif path == "/api/job/signoff":
+                result = run_queue.signoff_job(
+                    str(payload.get("job_id") or ""),
+                    operator=str(payload.get("operator") or ""),
+                    ack=bool(payload.get("ack")),
+                    accept_unknown=bool(payload.get("accept_unknown")),
+                    tweaks=str(payload.get("tweaks") or ""),
+                )
+            elif path == "/api/job/usb":
+                result = run_queue.export_job(
+                    str(payload.get("job_id") or ""),
+                    str(payload.get("dest") or ""),
+                )
+            else:
+                result = run_queue.export_usb(
+                    str(payload.get("request_id") or ""),
+                    str(payload.get("dest") or ""),
+                )
         except (ValueError, OSError, json.JSONDecodeError) as exc:
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
             return

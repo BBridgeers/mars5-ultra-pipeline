@@ -4,7 +4,7 @@ const $ = (id) => document.getElementById(id);
 const fileInput = $("file");
 const drop = $("drop");
 const form = $("intake");
-const state = { file: null, resins: [], selected: null };
+const state = { file: null, resins: [], selected: null, measure: { image: null, url: null, points: [] }, requestId: null, stage: null, poll: null };
 
 function stageFor(name) {
   const ext = (name.split(".").pop() || "").toLowerCase();
@@ -33,6 +33,7 @@ function countStage(stage) {
 function setFile(file) {
   state.file = file || null;
   const stage = file ? stageFor(file.name) : "unsupported";
+  if (stage === "image" && file) loadMeasureImage(file); else resetMeasure();
   $("fileInfo").classList.toggle("hidden", !file);
   if (file) {
     $("fileInfo").textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB · ${stage.toUpperCase()}`;
@@ -116,10 +117,176 @@ async function loadResins() {
   }
 }
 
+function loadMeasureImage(file) {
+  resetMeasure();
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+  state.measure.image = image;
+  state.measure.url = url;
+  image.onload = () => {
+    const canvas = $("measureCanvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    drawMeasure();
+  };
+  image.src = url;
+}
+
+function resetMeasure() {
+  if (state.measure.url) URL.revokeObjectURL(state.measure.url);
+  state.measure = { image: null, url: null, points: [] };
+  const canvas = $("measureCanvas");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  if ($("measureReadout")) $("measureReadout").textContent = "No points selected.";
+}
+
+function drawMeasure() {
+  const canvas = $("measureCanvas");
+  const image = state.measure.image;
+  if (!canvas || !image) return;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0);
+  const points = state.measure.points;
+  const colors = ["#185aa8", "#185aa8", "#a43c28", "#a43c28"];
+  for (let i = 0; i < points.length; i++) {
+    const [x, y] = points[i];
+    ctx.beginPath(); ctx.arc(x, y, 7, 0, Math.PI * 2); ctx.fillStyle = colors[i]; ctx.fill();
+    ctx.fillStyle = "white"; ctx.font = "bold 18px sans-serif"; ctx.fillText(String(i + 1), x + 10, y - 10);
+  }
+  const pairs = [[0, 1], [2, 3]];
+  for (const [a, b] of pairs) {
+    if (points[a] && points[b]) {
+      ctx.beginPath(); ctx.moveTo(points[a][0], points[a][1]); ctx.lineTo(points[b][0], points[b][1]);
+      ctx.strokeStyle = a === 0 ? "#185aa8" : "#a43c28"; ctx.lineWidth = 5; ctx.stroke();
+    }
+  }
+}
+
+function updateMeasureReadout() {
+  const points = state.measure.points;
+  const known = Number(document.querySelector("input[name=reference_known_mm]").value || 0);
+  if (points.length === 0) { $("measureReadout").textContent = "Click the two ends of the reference object."; return; }
+  if (points.length === 1) { $("measureReadout").textContent = "Reference point 1 set; click point 2."; return; }
+  if (points.length === 2) {
+    const refPx = Math.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1]);
+    $("measureReadout").textContent = `Reference: ${refPx.toFixed(1)} px. Now click the two ends of the part.`;
+    return;
+  }
+  if (points.length === 3) { $("measureReadout").textContent = "Part point 1 set; click point 2."; return; }
+  const refPx = Math.hypot(points[1][0] - points[0][0], points[1][1] - points[0][1]);
+  const objPx = Math.hypot(points[3][0] - points[2][0], points[3][1] - points[2][1]);
+  if (known > 0 && refPx > 0) {
+    const mm = (objPx / refPx) * known;
+    $("measureReadout").textContent = `Reference ${refPx.toFixed(1)} px · part ${objPx.toFixed(1)} px · suggested ${mm.toFixed(2)} mm.`;
+  } else {
+    $("measureReadout").textContent = "All four points set. Enter the reference known length in mm.";
+  }
+}
+
+function measureClick(event) {
+  if (state.measure.points.length >= 4) return;
+  const canvas = $("measureCanvas");
+  if (!state.measure.image) return;
+  const rect = canvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * (canvas.width / rect.width);
+  const y = (event.clientY - rect.top) * (canvas.height / rect.height);
+  state.measure.points.push([x, y]);
+  drawMeasure();
+  updateMeasureReadout();
+}
+
 function showError(message) {
   const el = $("formError");
   el.textContent = message;
   el.classList.toggle("hidden", !message);
+}
+
+async function startRun() {
+  if (!state.requestId) return showError("Save the intake first.");
+  $("runBtn").disabled = true;
+  $("runBtn").textContent = "Starting…";
+  try {
+    const response = await fetch("/api/run", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request_id: state.requestId }),
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    $("runBtn").classList.add("hidden");
+    pollRun();
+  } catch (error) {
+    showError(error.message);
+    $("runBtn").disabled = false; $("runBtn").textContent = "Run pipeline";
+  }
+}
+
+async function pollRun() {
+  if (!state.requestId) return;
+  try {
+    const response = await fetch(`/api/run/${state.requestId}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    const message = data.message || data.status || "working";
+    $("runStatus").textContent = `${data.stage || ""} · ${data.status || ""} · ${message}`.trim();
+    if (data.status === "complete") {
+      $("postRun").classList.remove("hidden");
+      $("runStatus").textContent = `Complete · job ${data.job_id || "unknown"} · review and sign off.`;
+      $("postRunLog").textContent = data.log ? `log: ${data.log}` : "";
+      return;
+    }
+    if (["failed", "needs_measurement", "needs_backend", "needs_consent", "not_supported"].includes(data.status)) {
+      $("postRun").classList.add("hidden");
+      $("runBtn").classList.remove("hidden");
+      $("runBtn").disabled = false;
+      $("runBtn").textContent = "Run pipeline";
+      if (data.log) $("runStatus").textContent += ` · ${data.log}`;
+      return;
+    }
+  } catch (error) {
+    $("runStatus").textContent = `Status error: ${error.message}`;
+  }
+  state.poll = setTimeout(pollRun, 2000);
+}
+
+async function signOff() {
+  if (!state.requestId) return showError("No saved intake.");
+  const operator = $("signoffOperator").value.trim();
+  if (!operator) return showError("Enter the sign-off operator name.");
+  if (!$("signoffAck").checked) return showError("Acknowledge the offline-only sign-off.");
+  try {
+    const response = await fetch("/api/signoff", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        request_id: state.requestId, operator,
+        ack: true, accept_unknown: $("acceptUnknown").checked,
+        tweaks: $("signoffTweaks").value.trim(),
+      }),
+    });
+    const data = await response.json();
+    $("postRunLog").textContent = `${data.stdout || ""}\n${data.stderr || ""}`.trim();
+    if (!response.ok || data.exit_code !== 0) throw new Error(data.stderr || data.error || "Sign-off refused");
+    $("runStatus").textContent = "Signed off. USB export is now enabled.";
+  } catch (error) { showError(error.message); }
+}
+
+async function exportUsb() {
+  if (!state.requestId) return showError("No saved intake.");
+  const dest = $("usbDest").value.trim();
+  if (!dest) return showError("Enter the USB mount directory.");
+  try {
+    const response = await fetch("/api/usb", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request_id: state.requestId, dest }),
+    });
+    const data = await response.json();
+    $("postRunLog").textContent = `${data.stdout || ""}\n${data.stderr || ""}`.trim();
+    if (!response.ok || data.exit_code !== 0) throw new Error(data.stderr || data.error || "USB export refused");
+    $("runStatus").textContent = "USB export complete. Start the print on the touchscreen.";
+  } catch (error) { showError(error.message); }
 }
 
 function collectFields() {
@@ -130,6 +297,7 @@ function collectFields() {
   }
   fields.physical_ack = Boolean(form.elements.physical_ack.checked);
   fields.measurement_ack = Boolean(form.elements.measurement_ack.checked);
+  fields.measurement_points = state.measure.points;
   fields.copies = Number(fields.copies || 1);
   fields.assume_mm = Boolean(form.elements.assume_mm.checked);
   fields.scale_longest_mm = fields.scale_longest_mm ? Number(fields.scale_longest_mm) : null;
@@ -157,6 +325,11 @@ async function submit(event) {
   if (state.file.size > 100 * 1024 * 1024) return showError("File is larger than the 100 MB intake limit.");
   const fields = collectFields();
   if (!fields.operator || !fields.object) return showError("Operator and object name are required.");
+  if (stage === "image") {
+    if (state.measure.points.length !== 4) return showError("Click both reference ends and both part ends on the image.");
+    if (!fields.reference_known_mm) return showError("Enter the reference object's known length in mm.");
+    if (!fields.measurement_ack) return showError("Acknowledge that the image scale comes from the reference measurement.");
+  }
   fields.resin_brand = "Elegoo";
   fields.resin_type = state.selected.type;
   fields.resin_color = state.selected.color;
@@ -177,12 +350,19 @@ async function submit(event) {
     if (!response.ok) throw new Error(result.error || `HTTP ${response.status}`);
     $("result").classList.remove("hidden");
     $("resultSummary").textContent = `${result.stage.toUpperCase()} intake saved · ${result.request_id}`;
+    state.requestId = result.request_id;
+    state.stage = result.stage;
     $("command").value = result.command || "No runner command yet — complete the image-to-3D stage before mesh processing.";
     const warnings = $("warnings");
     warnings.textContent = "";
     for (const warning of result.warnings || []) {
       const li = document.createElement("li"); li.textContent = warning; warnings.appendChild(li);
     }
+    $("runPanel").classList.toggle("hidden", result.stage === "sliced");
+    $("runStatus").textContent = result.stage === "image" && !result.measurement
+      ? "Measurement missing — redo the reference points." : "Intake saved. Ready to run.";
+    $("postRun").classList.add("hidden");
+    $("runBtn").classList.remove("hidden");
     $("result").scrollIntoView({ behavior: "smooth", block: "nearest" });
   } catch (error) {
     showError(error.message);
@@ -199,6 +379,12 @@ for (const name of ["dragenter", "dragover"]) drop.addEventListener(name, (event
 for (const name of ["dragleave", "drop"]) drop.addEventListener(name, (event) => { event.preventDefault(); drop.classList.remove("over"); });
 drop.addEventListener("drop", (event) => setFile(event.dataTransfer.files[0] || null));
 $("scaleMode").addEventListener("change", () => $("targetWrap").classList.toggle("hidden", $("scaleMode").value !== "target_mm"));
+$("measureCanvas").addEventListener("click", measureClick);
+$("measureReset").addEventListener("click", resetMeasure);
+document.querySelector("input[name=reference_known_mm]").addEventListener("input", updateMeasureReadout);
+$("runBtn").addEventListener("click", startRun);
+$("signoffBtn").addEventListener("click", signOff);
+$("usbBtn").addEventListener("click", exportUsb);
 $("resinSearch").addEventListener("input", (event) => renderResins(event.target.value));
 $("resinSearch").addEventListener("focus", () => { if (!state.selected) renderResins($("resinSearch").value); });
 $("clearResin").addEventListener("click", clearResin);
@@ -208,6 +394,10 @@ $("reset").addEventListener("click", () => {
   clearResin();
   showError("");
   $("result").classList.add("hidden");
+  $("runPanel").classList.add("hidden");
+  state.requestId = null;
+  state.stage = null;
+  if (state.poll) { clearTimeout(state.poll); state.poll = null; }
   $("warnings").textContent = "";
 });
 $("copy").addEventListener("click", async () => {

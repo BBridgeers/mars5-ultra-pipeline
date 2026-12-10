@@ -18,6 +18,7 @@ from typing import Any
 from .artifacts import sha256_file
 from .ledger import Mars5Ledger
 from .settings import write_settings
+from .signoff_page import _signoff_html
 
 MAX_REVIEW_FACES = 12000
 
@@ -377,6 +378,7 @@ def _html_page(ev: dict[str, Any], mesh: dict[str, Any] | None,
     </section>
   </div>
   {actions_section}
+  {_signoff_html(str(ev.get('job_id')))}
   <section class="card" style="margin-top:18px">
     <h2>Print handoff checks</h2>
     <div class="checklist">

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mars5-ultra-pipeline"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline intake, mesh repair, resin slicing, validation, review and manual-USB handoff for the Elegoo Mars 5 Ultra."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -37,11 +37,14 @@ dependencies = [
   "manifold3d>=3.0",
   "Pillow>=10.0",
   "websockets>=15.0",
+  "gradio_client>=1.3",
 ]
 
 [project.scripts]
 mars5 = "mars5.cli:main"
 mars5-intake = "mars5.gui:main"
+mars5-image = "mars5.image_to_3d:main"
+mars5-doctor = "mars5.doctor:main"
 mars5-run = "bench.run_job:main"
 mars5-review = "bench.review:main"
 mars5-signoff = "bench.signoff:main"

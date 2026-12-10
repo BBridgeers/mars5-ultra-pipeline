@@ -13,13 +13,15 @@ image-to-3D step before the mesh gate.
 
 ## Recommended zero-cash route
 
-1. Generate a **shape-only** GLB/STL with Hunyuan3D 2.1 on a free HF Space or free Colab T4.
-2. Download the mesh immediately; do not rely on the Space retaining it.
-3. Run `mars5-measure` with a reference-object photo to establish scale.
-4. Re-enter the mesh in `mars5-intake` (stage: mesh) or run `mars5-run --measurement ...`.
-
-TRELLIS is the MIT-licensed fallback. TripoSR is the quick draft. Meshy Free is an occasional
-fallback, not a production API.
+1. Prefer **`mars5-image --backend hunyuan`** (shape-only, free HF Space, no API key). It downloads
+   the GLB into a per-request folder and writes `image-to-3d.json`.
+2. The GUI **Run pipeline** path calls the same adapter when the image stage has a confirmed
+   measurement and cloud consent.
+3. TRELLIS is experimental and needs a verified Space; TripoSR is a fallback only when its public
+   Space is healthy. Its official Space has been observed in `RUNTIME_ERROR`.
+4. Meshy Free remains manual; it is not an API-key-free automation promise.
+5. The generated mesh still goes through repair, scale, supports and UVtools. The image model
+   does not guarantee a print-ready mesh.
 
 ## Hard gate
 

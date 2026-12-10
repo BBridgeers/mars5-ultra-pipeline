@@ -78,7 +78,9 @@ mars5-intake
 ```
 
 Drag in a file, search the 139 official Elegoo Mars 5 Ultra resin rows, enter the bottle and
-scale fields, and save the intake package. The page gives you the exact `mars5-run` command.
+scale fields, and press **Save intake package** then **Run pipeline**. The GUI calls the free
+image adapter when needed, runs the mesh/slice/UVtools sequence, and exposes sign-off and USB
+controls. The CLI path remains available for headless use.
 
 Or use the CLI directly:
 
@@ -131,11 +133,17 @@ Lychee/Chitubox/Elegoo field reference.
 
 ## Image-to-3D without a Meshy API key
 
-The pipeline does not bundle a paid image generator. Good zero-cash options are documented in
-[`docs/FREE_IMAGE_TO_3D.md`](docs/FREE_IMAGE_TO_3D.md): Hunyuan3D 2.1 shape-only on a free HF
-Space/Colab, TRELLIS (MIT) on a 16 GB GPU, TripoSR (MIT) for lower-detail drafts, and limited
-Meshy Free credits. All image-derived meshes are blocked until a reference-object measurement is
-confirmed.
+The pipeline now has a real `mars5-image` adapter for free/consented image-to-3D:
+
+```sh
+mars5-image --image part.png --backend hunyuan --consent --out out/
+```
+
+The pipeline has a real `mars5-image` adapter for free/consented cloud generation. See
+[`docs/FREE_IMAGE_TO_3D.md`](docs/FREE_IMAGE_TO_3D.md). Hunyuan3D 2.1 shape-only is the
+default free route; TRELLIS and TripoSR are fallbacks when their Spaces are healthy; Meshy Free
+stays manual. All image-derived meshes still go through repair, scale, supports and UVtools.
+
 
 ## Safety
 
