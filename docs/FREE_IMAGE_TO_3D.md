@@ -17,10 +17,13 @@ image-to-3D step before the mesh gate.
    the GLB into a per-request folder and writes `image-to-3d.json`.
 2. The GUI **Run pipeline** path calls the same adapter when the image stage has a confirmed
    measurement and cloud consent.
-3. TRELLIS is experimental and needs a verified Space; TripoSR is a fallback only when its public
-   Space is healthy. Its official Space has been observed in `RUNTIME_ERROR`.
-4. Meshy Free remains manual; it is not an API-key-free automation promise.
-5. The generated mesh still goes through repair, scale, supports and UVtools. The image model
+3. TRELLIS is wired to the running `trellis-community/TRELLIS` Space. Anonymous ZeroGPU quota
+   can reject a job (`exceeded your ZeroGPU quota`); set `HF_TOKEN` or wait for the quota window.
+   The original `microsoft/TRELLIS` Space does not accept uploads.
+4. TripoSR is a fallback only when its public Space is healthy. Its official Space has been
+   observed in `RUNTIME_ERROR`; use `--space` with a verified replacement.
+5. Meshy Free remains manual; it is not an API-key-free automation promise.
+6. The generated mesh still goes through repair, scale, supports and UVtools. The image model
    does not guarantee a print-ready mesh.
 
 ## Hard gate

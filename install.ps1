@@ -5,8 +5,8 @@
 # Or from a checkout:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
 #
-# Per-user install; no administrator. The repo is currently private until published; set
-# MARS5_REPO_URL or run from a checkout.
+# Per-user install; no administrator. The repository is public; set MARS5_REPO_URL only to use a
+# fork/mirror, or run from a checkout.
 
 $ErrorActionPreference = "Stop"
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1 — fallback and packaging fixes
+
+- Wired the `trellis-community/TRELLIS` image-to-3D fallback. Anonymous ZeroGPU quota can reject a
+  free call; set `HF_TOKEN` or wait for quota. The original Microsoft Space does not accept uploads.
+- Kept TripoSR explicitly experimental: its official public Space is currently in `RUNTIME_ERROR`.
+- Removed stale “repo is private” installer comments and a duplicated README paragraph.
+
 ## 0.2.0 — seamless front half
 
 - Local drag-and-drop intake GUI with a browser two-point measurement picker and background

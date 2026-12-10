@@ -133,8 +133,6 @@ Lychee/Chitubox/Elegoo field reference.
 
 ## Image-to-3D without a Meshy API key
 
-The pipeline now has a real `mars5-image` adapter for free/consented image-to-3D:
-
 ```sh
 mars5-image --image part.png --backend hunyuan --consent --out out/
 ```

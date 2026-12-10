@@ -6,8 +6,8 @@
 # Or from a checkout:
 #   ./install.sh
 #
-# The repo is currently private; set MARS5_REPO_URL to a reachable clone URL, or run from a
-# checkout. The script installs per-user under ${MARS5_HOME:-$HOME/.mars5}; no sudo.
+# The repository is public. Set MARS5_REPO_URL only to use a fork/mirror; a local checkout works
+# without git.
 set -euo pipefail
 
 REPO_URL="${MARS5_REPO_URL:-https://github.com/BBridgeers/mars5-ultra-pipeline.git}"

@@ -31,6 +31,7 @@ from .paths import data_root
 BACKENDS = ("hunyuan", "triposr", "trellis", "meshy-free")
 MESH_SUFFIXES = {".glb", ".gltf", ".obj", ".stl", ".ply", ".3mf"}
 HUNYUAN_SPACE = "tencent/Hunyuan3D-2.1"
+TRELLIS_SPACE = "trellis-community/TRELLIS"
 TRIPOSR_SPACE = "stabilityai/TripoSR"
 
 
@@ -144,20 +145,32 @@ def _triposr(image: Path, out_dir: Path, space: str) -> tuple[Path, str, str]:
 
 
 def _trellis(image: Path, out_dir: Path, space: str) -> tuple[Path, str, str]:
-    space = os.environ.get("MARS5_TRELLIS_SPACE", space)
+    space = os.environ.get("MARS5_TRELLIS_SPACE", space or TRELLIS_SPACE)
     if not space or space == "microsoft/TRELLIS":
         raise ImageBackendError(
-            "TRELLIS is experimental and the official Space does not accept user uploads. "
-            "Set MARS5_TRELLIS_SPACE to a verified public Space or use Hunyuan/TripoSR."
+            "The original microsoft/TRELLIS Space does not accept user uploads. "
+            "Use the default trellis-community/TRELLIS Space or set MARS5_TRELLIS_SPACE."
         )
     from gradio_client import handle_file
     client = _client(space)
-    api_name = os.environ.get("MARS5_TRELLIS_API", "/image_to_3d")
-    result = client.predict(image=handle_file(str(image)), api_name=api_name)
+    # API confirmed from trellis-community/TRELLIS: image + empty gallery + sampling params.
+    result = client.predict(
+        image=handle_file(str(image)),
+        multiimages=[],
+        seed=42,
+        ss_guidance_strength=7.5,
+        ss_sampling_steps=12,
+        slat_guidance_strength=3.0,
+        slat_sampling_steps=12,
+        multiimage_algo="stochastic",
+        mesh_simplify=0.95,
+        texture_size=1024,
+        api_name="/generate_and_extract_glb",
+    )
     found = _find_mesh(result)
     if not found:
         raise ImageBackendError("TRELLIS returned no mesh path")
-    return _copy_mesh(found, out_dir), space, api_name
+    return _copy_mesh(found, out_dir), space, "/generate_and_extract_glb"
 
 
 def generate(
@@ -188,7 +201,7 @@ def generate(
     elif backend == "triposr":
         mesh, used_space, endpoint = _triposr(image_path, out_dir, space or TRIPOSR_SPACE)
     else:
-        mesh, used_space, endpoint = _trellis(image_path, out_dir, space or "")
+        mesh, used_space, endpoint = _trellis(image_path, out_dir, space or TRELLIS_SPACE)
     result = ImageResult(
         backend=backend,
         vendor="Tencent" if backend == "hunyuan" else ("Stability AI / Tripo" if backend == "triposr" else "Microsoft"),
