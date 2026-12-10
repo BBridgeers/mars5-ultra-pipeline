@@ -1,0 +1,25 @@
+Mars 5 Ultra Pipeline
+Copyright 2026 Blake E. Bridgers
+
+This product includes software developed by the Mars 5 Ultra Pipeline project.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+Third-party tools
+-----------------
+Encrust and UVtools are not bundled in this repository. The installer
+downloads them from their official releases; their own licenses apply.
+Elegoo, Mars, Chitubox, Lychee and other product names are trademarks of
+their respective owners. The official Elegoo resin table is derived data;
+the Apache-2.0 license does not grant rights in Elegoo trademarks or in
+third-party documents.

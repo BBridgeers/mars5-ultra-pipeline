@@ -15,4 +15,4 @@
 - Local drag-and-drop intake GUI.
 - Manual USB exporter with manifest and hash verification.
 - Pinned Encrust/UVtools installer for Windows/macOS/Linux.
-- No license granted yet.
+- Apache License 2.0, with a NOTICE covering third-party tools and trademarks.

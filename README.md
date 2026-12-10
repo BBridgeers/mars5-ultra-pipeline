@@ -9,8 +9,10 @@ slicing, independent UVtools validation, a rotatable review page, and a manual-U
 > type is configurable now:** the GUI has a searchable official 139-row selector, and
 > `mars5-resin` stores named profiles and bottle metadata for switching without code changes.
 >
-> **No license has been granted yet.** All rights are reserved. A license will be chosen
-> deliberately before the project is published for reuse.
+> **No physical validation is claimed by an offline file check.** A validated file is not a
+> printed part.
+>
+> **License:** Apache License 2.0 — see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
 
 **The printer is never contacted by the default workflow.** Output is a validated file and a
 manifest for manual USB transfer; the operator starts the print on the touchscreen.

@@ -3,10 +3,14 @@
 This release is deliberately narrow: **Elegoo Mars 5 Ultra only**. Other printers and expanded
 resin handling are roadmap work, not a reason to broaden the current settings.
 
+## License
+
+The project is licensed under the **Apache License 2.0**. By contributing, you agree that your
+contribution is licensed under the same terms (Apache-2.0 section 5). No separate CLA is required.
+Third-party tools and trademarks are excluded as described in [`NOTICE`](NOTICE).
+
 ## Before contributing
 
-- No license has been granted yet. **Code contributions are not accepted until the owner selects
-  a license.** Issues and reproducible bug reports are welcome.
 - Never contact a printer in a test. Do not add discovery, upload, start, or firmware automation.
 - Do not add API keys, WiFi passwords, printer filesystem contents, or personal data.
 - Do not add copyrighted manuals, source dumps, or third-party documents to this repo. Link to
