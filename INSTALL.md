@@ -82,8 +82,14 @@ newer is recommended for UVtools.
 ### Linux
 
 UVtools may require its documented native dependencies. Use the upstream installer if the
-portable zip does not start. Encrust needs Vulkan/Metal/DirectX 12-capable graphics; CPU-only
-remote hosts may not run the GUI, but the CLI path is the one this project uses.
+portable zip does not start. Encrust needs Vulkan-capable graphics; a headless server can run the
+CLI pipeline but not the GUI.
+
+pymeshlab needs the OpenGL runtime on headless Ubuntu/Debian:
+
+```sh
+sudo apt-get update && sudo apt-get install -y libopengl0
+```
 
 ### Windows
 
