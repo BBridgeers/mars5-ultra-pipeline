@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mars5-ultra-pipeline"
-version = "0.2.1"
+version = "0.2.2"
 description = "Offline intake, mesh repair, resin slicing, validation, review and manual-USB handoff for the Elegoo Mars 5 Ultra."
 readme = "README.md"
 requires-python = ">=3.11"

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.2 — clean-install proof and first-print packet
+
+- Verified the Windows installer in a disposable `MARS5_HOME`: fresh venv, package, pinned
+  Encrust and UVtools, config and Hermes skill all installed; `mars5-doctor` reported every check
+  passing.
+- Added `docs/FIRST_PRINT.md`: operator checklist for calibration, sign-off, USB and touchscreen
+  start.
+- Clarified the TRELLIS/doctor text; TripoSR public Spaces remain down.
+
 ## 0.2.1 — fallback and packaging fixes
 
 - Wired the `trellis-community/TRELLIS` image-to-3D fallback. Anonymous ZeroGPU quota can reject a

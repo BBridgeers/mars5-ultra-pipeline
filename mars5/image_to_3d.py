@@ -6,8 +6,8 @@ the image leaves the machine.
 
 Supported:
   hunyuan  — tencent/Hunyuan3D-2.1, shape-only / GLB
-  triposr  — stabilityai/TripoSR, fast draft
-  trellis  — experimental; requires MARS5_TRELLIS_SPACE and a verified API name
+  triposr  — stabilityai/TripoSR, fast draft; public Space currently unstable
+  trellis  — trellis-community/TRELLIS; anonymous ZeroGPU quota applies
   meshy-free — not automated; returns instructions
 
 No backend guarantees a print-ready mesh. The output always goes through the local mesh gate.

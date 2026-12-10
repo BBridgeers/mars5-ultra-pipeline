@@ -80,7 +80,8 @@ mars5-intake
 Drag in a file, search the 139 official Elegoo Mars 5 Ultra resin rows, enter the bottle and
 scale fields, and press **Save intake package** then **Run pipeline**. The GUI calls the free
 image adapter when needed, runs the mesh/slice/UVtools sequence, and exposes sign-off and USB
-controls. The CLI path remains available for headless use.
+controls. The CLI path remains available for headless use. Before the first physical run, use
+[`docs/FIRST_PRINT.md`](docs/FIRST_PRINT.md); a validated file is not a printed part.
 
 Or use the CLI directly:
 

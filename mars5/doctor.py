@@ -66,7 +66,7 @@ def check() -> dict[str, Any]:
     add("intake_ui", ui.is_file(), str(ui), "Reinstall the package.")
     add("image_extra", importlib.util.find_spec("gradio_client") is not None,
         "gradio_client installed" if importlib.util.find_spec("gradio_client") else "not installed",
-        "Install the image extra: python -m pip install 'mars5-ultra-pipeline[image]'.")
+        "Reinstall the package or run: python -m pip install gradio_client.")
     return {
         "ok": all(c["ok"] for c in checks),
         "checks": checks,
